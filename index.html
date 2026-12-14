@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="ru"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ТриАкс ТО</title>
+<style>
+:root{--b:#0f2a43;--a:#1a5fb4;--ok:#2e7d32;--warn:#f9a825;--bad:#c62828;--line:#e5eaf0}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,Roboto,Arial,sans-serif;background:#f2f4f7;color:#1c2733;font-size:16px}
+header{background:var(--b);color:#fff;padding:14px 16px;font-weight:700;font-size:18px;position:sticky;top:0;z-index:5}
+nav{display:flex;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:56px;z-index:4}
+nav button{flex:1;padding:12px 2px;border:0;background:none;font-size:15px;color:#5b6b7c;border-bottom:3px solid transparent}
+nav button.act{color:var(--a);border-color:var(--a);font-weight:700}
+main{padding:12px;max-width:720px;margin:0 auto;padding-bottom:48px}
+.card{background:#fff;border-radius:12px;padding:14px;margin-bottom:12px;box-shadow:0 1px 3px rgba(16,42,67,.08)}
+h2{font-size:17px;margin:2px 0 10px}
+.row{display:flex;gap:8px;align-items:center}.grow{flex:1;min-width:0}
+.btn{background:var(--a);color:#fff;border:0;border-radius:8px;padding:11px 14px;font-size:15px}
+.btn.sec{background:#eef2f7;color:var(--b)}
+.btn.red{background:#fdecea;color:var(--bad)}
+.badge{padding:3px 10px;border-radius:20px;font-size:13px;color:#fff;white-space:nowrap}
+.b-ok{background:var(--ok)}.b-soon{background:var(--warn)}.b-over{background:var(--bad)}
+.small{color:#68788a;font-size:13px}
+input,select{width:100%;padding:10px;border:1px solid #cfd8e3;border-radius:8px;font-size:16px;margin:4px 0}
+.step{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid #eef1f5;align-items:flex-start}
+.step input{width:22px;height:22px;margin-top:2px;flex:none}
+.step.done span{color:#9aa7b4;text-decoration:line-through}
+.mat{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px dashed #e5eaf0;font-size:15px}
+li{margin:4px 0}
+.fab{position:fixed;right:16px;bottom:16px;width:56px;height:56px;border-radius:50%;background:var(--a);color:#fff;font-size:28px;border:0;box-shadow:0 4px 10px rgba(0,0,0,.25);z-index:6}
+@media print{header,nav,.noprint{display:none}main{padding:0}.card{box-shadow:none;border:1px solid #ccc;page-break-inside:avoid}}
+</style></head>
+<body>
+<header>ТриАкс ТО <span style="font-weight:400;font-size:13px;opacity:.8">— обслуживание Урал-4320 и КамАЗ-53501</span></header>
+<nav id="nav"></nav>
+<main id="view"></main>
+<script>
+'use strict';
+const APP = (typeof AndroidSaver !== 'undefined');
+
+const MODELS = {
+URAL:{title:'Урал-4320',cards:[
+{t:'EO',n:'ЕО (ежедневное)',km:0,
+ tools:['Стандартный набор шофёрского инструмента','Манометр шинный','Ветошь','Воронка'],
+ mats:[],
+ steps:['Вымыть автомобиль и кабину, очистить платформу','Проверить уровень масла в картере двигателя, при необходимости долить','Проверить уровень охлаждающей жидкости в расширительном бачке','Проверить давление в шинах манометром, довести до нормы','Осмотреть соединения топливной, смазочной, охлаждающей и пневмосистем (не должно быть подтеканий)','Слить конденсат из ресиверов пневмосистемы','Проверить приборную панель, фары, сигналы, стеклоочистители','Проверить работу рабочего и стояночного тормозов','Заправить автомобиль топливом']},
+{t:'RUN',n:'Обкаточное ТО',km:1000,once:true,
+ tools:['Съёмник масляного фильтра','Ключи 17x19','Шприц для смазки','Динамометрический ключ'],
+ mats:[['Масло моторное М-10Г2к / 15W-40 CI-4','~20 л'],['Масляный фильтр','1 шт.']],
+ steps:['Заменить моторное масло и масляный фильтр','Проверить уровень масла в КПП, раздатке, ведущих мостах','Проверить натяжение и состояние приводных ремней','Протянуть гайки колёс, крепления кабины, платформы и крыльев','Смазать крестовины и шлицевые соединения карданов','Проверить люфт руля и шаровых опор','Проверить работу рабочего и стояночного тормозов','Проверить подшипники ступиц на шум и люфт']},
+{t:'TO1',n:'ТО-1',km:4000,h:125,
+ tools:['Съёмник фильтра','Ключи 17x19, 27, 30','Шприц для смазки','Манометр шинный','Линейка контроля штока'],
+ mats:[['Масло моторное М-10Г2к / 15W-40 CI-4','~20 л'],['Масляный фильтр','1 шт.'],['Фильтрующий элемент тонкой очистки топлива','1 шт.'],['Смазка Литол-24','~0,5 кг']],
+ steps:['Заменить моторное масло и масляный фильтр','Заменить фильтрующий элемент тонкой очистки топлива','Обслужить воздухоочиститель: очистить или заменить элемент','Проверить/долить масло в КПП, раздаточную коробку, передний и задний мосты','Смазать крестовины и шлицевые соединения карданов','Смазать пальцы рессор, рулевых тяг, шкворни','Проверить люфт руля (норма — не более 25°)','Слить конденсат из ресиверов, проверить герметичность пневмосистемы','Проверить и подтянуть крепления: колёса, рессоры, кабина','Проверить систему освещения и сигнализации']},
+{t:'TO2',n:'ТО-2',km:16000,h:500,
+ tools:['Полный комплект инструмента','Съёмник фильтра','Щупы, индикатор','Динамометрический ключ','Линейка контроля штока'],
+ mats:[['Масло моторное М-10Г2к / 15W-40 CI-4','~20 л'],['Масляный фильтр','1 шт.'],['Фильтрующий элемент тонкой очистки топлива','1 шт.'],['Патрон осушителя воздуха','1 шт.'],['Масло трансмиссионное','по таблице РЭ']],
+ steps:['Заменить моторное масло, масляный и топливный фильтры','Заменить патрон осушителя (не реже 1 раза в год)','Проверить и при необходимости отрегулировать тепловые зазоры клапанов','Заменить масло в КПП, раздатке и ведущих мостах (по таблице РЭ)','Отрегулировать колёсные тормоза (ход штоков тормозных камер)','Проверить и отрегулировать зазор в подшипниках ступиц','Протянуть стремянки рессор, реактивные штанги, фланцы карданов','Проверить зазор шкворней, состояние рулевых тяг','Проверить пневмосистему: давление, работу камер, шланги','Проверить состояние тормозных накладок (толщина по РЭ)','Проверить работу блокировок дифференциалов']},
+{t:'SO',n:'Сезонное обслуживание',km:0,season:true,
+ tools:['Ареометр','Тестер антифриза','Полный комплект инструмента'],
+ mats:[['Масло моторное по сезону','по нормам'],['Охлаждающая жидкость (антифриз)','по потребности'],['Жидкость стеклоомывателя','по потребности']],
+ steps:['Заменить моторное масло на соответствующее сезону','Проверить охлаждающую жидкость, долить/заменить','Промыть систему охлаждения, очистить радиатор','АКБ: зачистить клеммы, проверить уровень и плотность электролита','Подготовить к сезону отопитель и систему отопления кабины','Заменить щётки стеклоочистителя, залить жидкость омывателя','Проверить герметичность впускного и выпускного трактов','Смазать все точки по карте смазки','Подтянуть все наружные крепления']}
+]},
+KAMAZ:{title:'КамАЗ-53501',cards:[
+{t:'ETO',n:'ЕТО (ежедневное)',km:0,
+ tools:['Стандартный набор инструмента','Манометр шинный','Ветошь'],
+ mats:[],
+ steps:['Вымыть автомобиль, очистить платформу','Проверить уровень моторного масла и охлаждающей жидкости','Проверить давление в шинах, довести до нормы','Осмотреть системы на подтекания, слить конденсат из ресиверов','Проверить фары, сигналы, стеклоочистители, приборную панель','Проверить рабочий и стояночный тормоза, рулевое управление','Заправить автомобиль топливом']},
+{t:'TO2500',n:'ТО-2500 (обкаточное)',km:2500,once:true,
+ tools:['Динамометрический ключ','Ключи 17x19','Съёмник фильтра'],
+ mats:[['Масло моторное 15W-40 CI-4','~28 л'],['Масляный фильтр','1 шт.']],
+ steps:['Заменить моторное масло и масляный фильтр','Протянуть гайки колёс и стремянки рессор','Проверить уровень масла в КПП, раздатке, мостах','Проверить люфт руля (норма — не более 10°)','Проверить сцепление и тормоза, при необходимости отрегулировать','Проверить затяжку фланцев карданных валов']},
+{t:'TO1',n:'ТО-1 (10000 км Евро-4 / 5500 км Евро-3)',km:10000,
+ tools:['Полный комплект инструмента','Шприц для смазки','Манометр шинный'],
+ mats:[['Смазка Литол-24 / ЦИАТИМ-201','~0,5 кг']],
+ steps:['Слить отстой и осадок из фильтра грубой очистки топлива','Проверить/долить масло в двигателе, КПП, раздатке, мостах','Смазать точки шасси и крестовины карданов','Подтянуть крепления: колёса, рессоры, реактивные штанги, кабину','Проверить люфт руля и состояние рулевых тяг','Проверить тормоза, отрегулировать ход штоков тормозных камер','Обслужить воздушный фильтр (очистить/заменить элемент)','Проверить работу приборов и светотехники']},
+{t:'TO2',n:'ТО-2 (30000 км Евро-4 / 16500 км Евро-3)',km:30000,
+ tools:['Полный комплект инструмента','Съёмник фильтра','Динамометрический ключ','Щупы','Линейка контроля штока'],
+ mats:[['Масло моторное 15W-40 CI-4','~28 л'],['Фильтры полнопоточный и грубой очистки','по 1 шт.'],['Фильтрующий элемент тонкой очистки топлива','1 шт.'],['Воздушный фильтрующий элемент','1 шт.'],['Патрон осушителя','1 шт.'],['Масло трансмиссионное','по таблице РЭ']],
+ steps:['Заменить моторное масло и полнопоточные фильтры (полнопоточный, грубой очистки)','Заменить фильтрующий элемент тонкой очистки топлива','Заменить воздушный фильтрующий элемент','Заменить патрон осушителя (не реже 1 раза в год)','Заменить масло в КПП, раздатке, ведущих мостах (по таблице/срокам)','Отрегулировать колёсные тормоза, проверить состояние накладок','Протянуть гайки колёс, стремянки рессор, реактивные штанги, карданы, кабину','Проверить/отрегулировать сцепление и люфт руля','Проверить люфт подшипников ступиц, зазор шкворней','Проверить работу блокировок дифференциалов','Проверить герметичность пневмосистемы, приборы и светотехнику']},
+{t:'ADD',n:'Дополнительное ТО (осень, ежегодно)',km:0,season:true,
+ tools:['Полный комплект инструмента','Ареометр','Тестер антифриза'],
+ mats:[['Масло моторное по сезону','по потребности'],['Охлаждающая жидкость (антифриз)','по потребности'],['Фильтрующие элементы топлива','комплект']],
+ steps:['Заменить моторное масло на зимнее (допускается досрочно)','Проверить охлаждающую жидкость (антифриз), долить/заменить','АКБ: проверить плотность, заряд, зачистить клеммы','Подготовить к зиме отопитель и систему отопления кабины','Заменить топливные фильтры, если не сделано в период','Проверить топливную систему на подсос воздуха','Смазать все точки по карте смазки','Проверить состояние резинотехнических изделий и шлангов, заменить изношенные']}
+]}
+};
+
+function load(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}}
+let V=load('t_veh',[]),J=load('t_log',[]),O=load('t_ovr',{}),CUR=null,TAB='fleet';
+function persist(){localStorage.setItem('t_veh',JSON.stringify(V));localStorage.setItem('t_log',JSON.stringify(J));localStorage.setItem('t_ovr',JSON.stringify(O))}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function today(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function fmt(n){return Number(n||0).toLocaleString('ru-RU')}
+function cardOf(model,t){const m=MODELS[model];return m?m.cards.find(c=>c.t===t):null}
+function lastDone(vid,t){const r=J.filter(j=>j.vid===vid&&j.t===t).sort((a,b)=>b.km-a.km);return r[0]||null}
+
+const TABS=[['fleet','Парк'],['cards','Карты'],['log','Журнал'],['help','Справка']];
+function nav(){document.getElementById('nav').innerHTML=TABS.map(t=>'<button class="'+(TAB===t[0]?'act':'')+'" onclick="setTab(\''+t[0]+'\')">'+t[1]+'</button>').join('')}
+function setTab(t){TAB=t;CUR=null;nav();render()}
+function render(){
+  const v=document.getElementById('view');
+  if(CUR){v.innerHTML=renderCardExec();return}
+  if(TAB==='fleet')v.innerHTML=renderFleet();
+  else if(TAB==='cards')v.innerHTML=renderCards();
+  else if(TAB==='log')v.innerHTML=renderLog();
+  else v.innerHTML=renderHelp();
+}
+
+function vehStatus(x){
+  let worst='ok';const lines=[];
+  const check=(t,label)=>{
+    const c=cardOf(x.model,t);if(!c)return;
+    const l=lastDone(x.id,t);
+    if(c.season){
+      const old=!l||((Date.now()-new Date(l.date).getTime())>183*864e5);
+      if(old){lines.push(label+': давно не проводилось или ещё не выполнялось');if(worst==='ok')worst='warn'}
+    }else if(c.once){
+      if(!l&&x.km>=c.km){lines.push(label+': подошло (пробег превысил '+fmt(c.km)+' км)');worst='over'}
+      else if(!l&&x.km>=Math.round(c.km*0.5)){lines.push(label+': на подходе');if(worst!=='over')worst='warn'}
+    }else{
+      const iv=(O[x.id]&&O[x.id][t])||c.km;
+      if(!l){lines.push(label+': пробег последнего ТО неизвестен — откройте карту и сохраните одно выполнение');if(worst==='ok')worst='warn'}
+      else{const rem=l.km+iv-x.km;
+        if(rem<=0){lines.push(label+': ПРОСРОЧЕНО на '+fmt(-rem)+' км');worst='over'}
+        else if(rem<=Math.round(iv*0.1)){lines.push(label+': через '+fmt(rem)+' км — скоро');if(worst==='ok')worst='warn'}
+        else lines.push(label+': через '+fmt(rem)+' км')}
+    }
+  };
+  check('RUN','Обкаточное ТО');check('TO1','ТО-1');check('TO2','ТО-2');check('SO','Сезонное ТО');check('ADD','Осеннее ТО');
+  const map={ok:['В норме','b-ok'],warn:['Внимание','b-soon'],over:['Просрочено','b-over']};
+  return {badge:'<span class="badge '+map[worst][1]+'">'+map[worst][0]+'</span>',text:lines.map(l=>'• '+esc(l)).join('<br>')};
+}
+
+function renderFleet(){
+  let h='<h2>Мой парк</h2>';
+  if(!V.length)h+='<div class="card small">Машин пока нет. Добавьте первую через форму ниже — и появятся технологические карты.</div>';
+  V.forEach(x=>{
+    const s=vehStatus(x);
+    h+='<div class="card"><div class="row"><div class="grow"><b>'+esc(MODELS[x.model]?MODELS[x.model].title:x.model)+'</b><br><span class="small">'+esc(x.plate)+(x.year?', '+esc(x.year)+' г.':'')+' · пробег: '+fmt(x.km)+' км</span></div>'+s.badge+'</div>'+
+    (s.text?'<div class="small" style="margin-top:8px">'+s.text+'</div>':'')+
+    '<div class="row" style="margin-top:10px"><button class="btn sec" onclick="addKm(\''+x.id+'\')">Пробег</button><button class="btn sec" onclick="openVehCards(\''+x.id+'\')">Карты</button><button class="btn red" onclick="delVeh(\''+x.id+'\')">Удалить</button></div></div>';
+  });
+  h+='<div class="card"><h2>Новая машина</h2>'+
+  '<select id="f_model"><option value="URAL">Урал-4320</option><option value="KAMAZ">КамАЗ-53501</option></select>'+
+  '<input id="f_plate" placeholder="Госномер / инвентарный номер">'+
+  '<input id="f_year" type="number" placeholder="Год выпуска">'+
+  '<input id="f_km" type="number" inputmode="numeric" placeholder="Текущий пробег, км">'+
+  '<button class="btn" onclick="addVeh()">Добавить машину</button></div>';
+  return h;
+}
+function addVeh(){
+  const m=document.getElementById('f_model').value;
+  const plate=document.getElementById('f_plate').value.trim()||'без номера';
+  const year=parseInt(document.getElementById('f_year').value)||'';
+  let km=parseInt(document.getElementById('f_km').value);if(isNaN(km)||km<0)km=0;
+  V.push({id:uid(),model:m,plate:plate,year:year,km:km});
+  persist();render();
+}
+function addKm(id){
+  const x=V.find(v=>v.id===id);if(!x)return;
+  const p=prompt('Текущий пробег (км):',x.km);if(p===null)return;
+  const n=Number(p);if(isNaN(n)||n<0)return;x.km=n;persist();render();
+}
+function delVeh(id){
+  if(!confirm('Удалить машину из парка? Записи журнала останутся.'))return;
+  V=V.filter(v=>v.id!==id);persist();render();
+}
+function openVehCards(id){CUR=null;setTab('cards');VIEWVID=id;render()}
+
+let VIEWVID=null;
+function openCard(vid,t){CUR={vid:vid,t:t};render()}
+function renderCards(){
+  if(!V.length)return '<h2>Технологические карты</h2><div class="card small">Сначала добавьте машину на вкладке «Парк».</div>';
+  let h='<h2>Технологические карты</h2>';
+  if(VIEWVID)h+='<div class="card"><button class="btn sec" style="width:100%" onclick="VIEWVID=null;render()">Показать все машины</button></div>';
+  const list=VIEWVID?V.filter(v=>v.id===VIEWVID):V;
+  list.forEach(x=>{
+    if(!MODELS[x.model])return;
+    h+='<div class="card"><b>'+esc(MODELS[x.model].title)+' · '+esc(x.plate)+'</b>';
+    MODELS[x.model].cards.forEach(c=>{
+      const l=lastDone(x.id,c.t);
+      let st='<span class="small">'+(l?'последний раз: '+esc(l.date)+' при '+fmt(l.km)+' км':'выполнений нет')+'</span>';
+      h+='<div class="row" style="border-top:1px solid #eef1f5;padding:11px 0;cursor:pointer" onclick="openCard(\''+x.id+'\',\''+c.t+'\')"><div class="grow"><b style="color:var(--a)">'+c.n+'</b><br><span class="small">'+cardSub(c)+'<br>'+st+'</span></div><span class="small">›</span></div>';
+    });
+    h+='</div>';
+  });
+  return h;
+}
+function cardSub(c){const s=[];if(c.once)s.push('однократно, после '+fmt(c.km)+' км');else if(c.km)s.push('каждые '+fmt(c.km)+' км');if(c.h)s.push(c.h+' моточасов');if(c.season)s.push('2 раза в год');return s.join(' · ')||'ежедневно'}
+
+function renderCardExec(){
+  const v=V.find(x=>x.id===CUR.vid);
+  if(!v){CUR=null;return renderCards()}
+  const c=cardOf(v.model,CUR.t);
+  const iv=(O[v.id]&&O[v.id][CUR.t])||c.km;
+  let h='<div class="card"><div class="row"><div class="grow"><h2>'+c.n+'</h2><span class="small">'+esc(MODELS[v.model].title)+' · '+esc(v.plate)+'</span></div>'+
+  '<button class="btn sec" onclick="CUR=null;render()">← Назад</button></div>';
+  if(c.km&&!c.season)h+='<div class="small" style="margin-top:6px">Интервал: <b id="ivl">'+(c.once?'после '+fmt(iv)+' км':fmt(iv)+' км')+'</b> <button class="btn sec" style="padding:2px 8px" onclick="editIvl()">✎</button></div>';
+  h+='</div>';
+  if(c.mats&&c.mats.length){
+    h+='<div class="card"><h3 style="margin-top:0">Материалы и нормы</h3>';
+    c.mats.forEach(m=>h+='<div class="mat"><span>'+esc(m[0])+'</span><b>'+esc(m[1])+'</b></div>');
+    h+='</div>';
+  }
+  if(c.tools&&c.tools.length){
+    h+='<div class="card"><h3 style="margin-top:0">Инструмент</h3><ul style="margin:0;padding-left:18px">'+c.tools.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul></div>';
+  }
+  h+='<div class="card"><h3 style="margin-top:0">Порядок работ</h3>';
+  c.steps.forEach((s,i)=>{
+    h+='<label class="step"><input type="checkbox" id="st'+i+'"><span>'+esc(s)+'</span></label>';
+  });
+  h+='</div>';
+  h+='<div class="card"><h3 style="margin-top:0">Оформление</h3>'+
+  '<input id="mech" placeholder="Фамилия механика" value="'+esc(localStorage.getItem('t_mech')||'')+'">'+
+  '<input id="note" placeholder="Примечание (замечания, износ, что долить)">'+
+  '<div class="row"><button class="btn grow" onclick="saveDone()">Сохранить как выполненное</button></div>'+
+  '<button class="btn sec" style="width:100%;margin-top:8px" onclick="CUR=null;render()">Отмена</button></div>';
+  return h;
+}
+function editIvl(){
+  const v=V.find(x=>x.id===CUR.vid);const c=cardOf(v.model,CUR.t);
+  const cur=(O[v.id]&&O[v.id][CUR.t])||c.km;
+  const n=Number(prompt('Новый интервал, км (с учётом условий эксплуатации):',cur));
+  if(isNaN(n)||n<=0)return;
+  O[v.id]=O[v.id]||{};O[v.id][CUR.t]=n;persist();render();
+}
+function saveDone(){
+  const v=V.find(x=>x.id===CUR.vid);const c=cardOf(v.model,CUR.t);
+  const st=c.steps.map((s,i)=>document.getElementById('st'+i).checked);
+  const pct=Math.round(st.filter(Boolean).length/st.length*100);
+  const pk=prompt('Пробег машины сейчас (км):',String(v.km||''));if(pk===null)return;
+  const km=Number(pk);if(isNaN(km)||km<0)return;
+  const note=document.getElementById('note').value;
+  const mech=document.getElementById('mech').value||'—';
+  const rec={id:uid(),date:today(),vid:v.id,model:v.model,plate:v.plate,t:CUR.t,n:c.n,km:km,pct:pct,note:note,mech:mech,steps:st};
+  J.push(rec);
+  if(km>v.km)v.km=km;
+  localStorage.setItem('t_mech',mech);
+  persist();CUR=null;setTab('log');alert('Записано в журнал');
+}
+
+function renderLog(){
+  let h='<h2>Журнал обслуживания</h2>';
+  h+='<div class="card noprint" style="display:flex;gap:8px"><button class="btn grow" onclick="exportCSV()">Экспорт CSV</button><button class="btn sec grow" onclick="exportReport()">Отчёт (печать/PDF)</button></div>';
+  if(!J.length)h+='<div class="card small">Записей пока нет. Выполните ТО по любой карте — запись появится здесь.</div>';
+  J.slice().reverse().forEach(j=>{
+    h+='<div class="card"><div class="row"><div class="grow"><b>'+esc(j.date)+' · '+esc(j.n)+'</b><br><span class="small">'+esc(MODELS[j.model]?MODELS[j.model].title:j.model)+' · '+esc(j.plate)+' · пробег: '+fmt(j.km)+' км · механик: '+esc(j.mech)+(j.pct<100?', выполнено '+j.pct+'%':'')+'</span></div><button class="btn red" style="padding:6px 10px" onclick="delLog(\''+j.id+'\')">✕</button></div>'+
+    (j.note?'<div class="small" style="margin-top:6px">Примечание: '+esc(j.note)+'</div>':'')+'</div>';
+  });
+  return h;
+}
+function delLog(id){if(!confirm('Удалить запись?'))return;J=J.filter(j=>j.id!==id);persist();render()}
+
+function b64(s){return btoa(unescape(encodeURIComponent(s)))}
+function dl(name,mime,text){
+  if(APP){if(AndroidSaver.save(name,mime,b64(text)))alert('Файл сохранён в «Загрузки»: '+name);else alert('Не удалось сохранить файл')}
+  else{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:mime}));a.download=name;document.body.appendChild(a);a.click();a.remove()}
+}
+function exportCSV(){
+  const rows=[['Дата','Модель','Госномер','Вид ТО','Пробег, км','Выполнено, %','Механик','Примечание']];
+  J.slice().sort((a,b)=>b.date.localeCompare(a.date)).forEach(j=>rows.push([j.date,j.model,j.plate,j.n,j.km,j.pct,j.mech,(j.note||'').replace(/[;\r\n]/g,' ')]));
+  dl('triaksTO_zhurnal.csv','text/csv','\uFEFF'+rows.map(r=>r.join(';')).join('\r\n'));
+}
+function exportReport(){
+  const items=J.slice().sort((a,b)=>b.date.localeCompare(a.date));
+  let t='<table><tr><th>Дата</th><th>Машина</th><th>Вид ТО</th><th>Пробег</th><th>%</th><th>Механик</th><th>Примечание</th></tr>';
+  items.forEach(j=>t+='<tr><td>'+esc(j.date)+'</td><td>'+esc(j.model)+' '+esc(j.plate)+'</td><td>'+esc(j.n)+'</td><td>'+fmt(j.km)+'</td><td>'+j.pct+'</td><td>'+esc(j.mech)+'</td><td>'+esc(j.note||'')+'</td></tr>');
+  t+='</table>';
+  const html='<!DOCTYPE html><html><head><meta charset="utf-8"><title>Отчёт по ТО</title><style>body{font-family:Arial,sans-serif;font-size:13px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #999;padding:6px}h2{margin-bottom:4px}</style></head><body onload="window.print()"><h2>Отчёт по техническому обслуживанию</h2><div>'+new Date().toLocaleString('ru-RU')+'</div>'+t+'</body></html>';
+  if(APP)dl('triaksTO_otchet.html','text/html',html);
+  else{const w=window.open();w.document.write(html);w.document.close()}
+}
+
+function renderHelp(){
+  return '<div class="card"><h2>Как пользоваться</h2><ul style="padding-left:18px;margin:8px 0">'+
+  '<li>Добавьте машину на вкладке «Парк» и занесите текущий пробег.</li>'+
+  '<li>Откройте карту в разделе «Карты», пройдитесь по чек-листу и сохраните выполнение — при сохранении приложение спросит текущий пробег.</li>'+
+  '<li>Интервалы ТО можно менять под ваши условия: кнопка ✎ на экране карты.</li>'+
+  '<li>После первого сохранения ТО-1/ТО-2 начнётся отсчёт до следующего обслуживания.</li>'+
+  '<li>Периодичность: Урал-4320 — ТО-1 каждые 4000 км (125 м-ч), ТО-2 каждые 16000 км (500 м-ч); КамАЗ-53501 — ТО-1 каждые 10000 км (Евро-4) или 5500 км (Евро-3), ТО-2 — 30000 или 16500 км.</li></ul></div>'+
+  '<div class="card"><h2>Резервная копия</h2><div class="small">Все данные хранятся только в этом устройстве. Раз в месяц сохраняйте журнал кнопками «Экспорт CSV» и «Отчёт» — файлы попадают в «Загрузки». Удаление приложения стирает журнал.</div></div>';
+}
+
+nav();render();
+</script>
+</body></html>
